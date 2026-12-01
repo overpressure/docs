@@ -3,13 +3,15 @@
 # README.md is the section's first page. The others follow in the order its documents' index (`order_from`) links
 # them, and each folder index it links (docs/use/README.md, ...) becomes a section in the order of its own table;
 # pages no index links come last, by title. Everything a page links that is not here becomes a link to GitHub.
-# `titles` names a page where its first heading doesn't fit the navigation.
+# `exclude` leaves documents out; `titles` names a page where its first heading doesn't fit the navigation.
 
 [[repo]]
 name = "overpressure"
 title = "overpressure"
 files = ["README.md", "docs/**/*.md", "CONTRIBUTING.md", "SECURITY.md", "THIRD-PARTY.md"]
 order_from = "docs/README.md"
+# The logo's copies are for the READMEs, not a page of the site.
+exclude = ["docs/logo/**/*.md"]
 # Where a document's own title doesn't fit the navigation.
 titles = { "docs/reference/headset-readme-template.md" = "Headset README template" }
 

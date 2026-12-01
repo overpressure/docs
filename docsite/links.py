@@ -166,9 +166,15 @@ def title(text: str, fallback: str) -> str:
     return fallback
 
 
-def linked_order(text: str) -> list[str]:
-    """Return the relative .md targets of @p text's links, in order, each once (an index's order of documents)."""
+def linked_order(text: str, *, tables: bool = False) -> list[str]:
+    """Return the relative .md targets of @p text's links, in order, each once (an index's order of documents).
+
+    With @p tables, only links in table rows count: an index's table lists its documents, its prose may point
+    elsewhere.
+    """
     seen: list[str] = []
+    if tables:
+        text = "\n".join(line for line in text.split("\n") if line.lstrip().startswith("|"))
     for match in INLINE.finditer(text):
         target = match[2].split("#")[0]
         if target.endswith("/"):

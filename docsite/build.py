@@ -118,11 +118,15 @@ def matches(path: str, pattern: str) -> bool:
     return path.count("/") == pattern.count("/") and fnmatch.fnmatchcase(path, pattern)
 
 
-def pages_of(snapshot: Snapshot, patterns: list[str]) -> list[str]:
-    """Return the documents of @p snapshot that @p patterns name, in the patterns' order."""
+def pages_of(snapshot: Snapshot, patterns: list[str], exclude: tuple[str, ...] = ()) -> list[str]:
+    """Return the documents of @p snapshot that @p patterns name and @p exclude doesn't, in the patterns' order."""
     found: list[str] = []
     for pattern in patterns:
-        found += sorted(p for p in snapshot.files if p.endswith(".md") and matches(p, pattern) and p not in found)
+        found += sorted(
+            p
+            for p in snapshot.files
+            if p.endswith(".md") and matches(p, pattern) and p not in found and not any(matches(p, e) for e in exclude)
+        )
     return found
 
 
@@ -134,8 +138,9 @@ def tree(snapshot: Snapshot, pages: list[str], source: dict[str, Any]) -> list[E
     """Return a repository's navigation: its README, then its documents as their indexes order and nest them.
 
     The index (`order_from`, docs/README.md) and every folder index it links (use/README.md, ...) list their
-    documents in reading order; a linked folder index becomes a section of its own. Pages no index links follow
-    by title; without an index, the pages keep the order of `files`.
+    documents in reading order in a table; a linked folder index below it becomes a section of its own. A section
+    takes only documents of its own folder. Pages no index lists follow by title; without an index, the pages keep
+    the order of `files`.
     """
     titles = source.get("titles", {})
     seen: set[str] = set()
@@ -147,10 +152,10 @@ def tree(snapshot: Snapshot, pages: list[str], source: dict[str, Any]) -> list[E
         seen.add(index)
         entries: list[Entry] = [(title_of(index), index)]
         base = posixpath.dirname(index)
-        for target in links.linked_order(snapshot.files[index].decode("utf-8")):
+        for target in links.linked_order(snapshot.files[index].decode("utf-8"), tables=True):
             path = posixpath.normpath(posixpath.join(base, target))
-            if path not in pages or path in seen:
-                continue
+            if path not in pages or path in seen or not path.startswith(f"{base}/"):
+                continue  # a section holds only its own folder's documents
             if posixpath.basename(path) == "README.md" and posixpath.dirname(path) != base:
                 entries.append((title_of(path), folder(path)))
             else:
@@ -216,7 +221,7 @@ def assemble(snapshots: dict[str, Snapshot], sources: list[dict[str, Any]]) -> d
     if CONTENT.exists():
         shutil.rmtree(CONTENT)
     shutil.copytree(HOME, CONTENT)
-    chosen = {s["name"]: pages_of(snapshots[s["name"]], s["files"]) for s in sources}
+    chosen = {s["name"]: pages_of(snapshots[s["name"]], s["files"], tuple(s.get("exclude", ()))) for s in sources}
     site = links.Site(
         {name: links.Repository(name, snapshots[name].paths, frozenset(pages)) for name, pages in chosen.items()}
     )

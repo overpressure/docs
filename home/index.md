@@ -17,7 +17,7 @@ document from one of overpressure's repositories, as it is on main.
 
     The app, your headset and the way back.
 
-    [:octicons-arrow-right-24: Quick start](overpressure/README.md#quick-start)
+    [:octicons-arrow-right-24: Installing](overpressure/docs/use/install.md)
 
 -   :lucide-glasses:{ .lg } **PICO 4**
 
@@ -27,13 +27,13 @@ document from one of overpressure's repositories, as it is on main.
 
     [:octicons-arrow-right-24: The PICO 4](phoenix/README.md)
 
--   :lucide-terminal:{ .lg } **The tool**
+-   :lucide-app-window:{ .lg } **The app**
 
     ---
 
-    The app's engine and its command line, step by step.
+    Its pages, its tools, its settings and its updates.
 
-    [:octicons-arrow-right-24: tool.md](overpressure/docs/tool.md)
+    [:octicons-arrow-right-24: The app](overpressure/docs/use/app.md)
 
 -   :lucide-plus:{ .lg } **Add a headset**
 
@@ -41,7 +41,7 @@ document from one of overpressure's repositories, as it is on main.
 
     A repository of its own, from the headset template.
 
-    [:octicons-arrow-right-24: Adding a headset](overpressure/docs/adding-a-headset.md)
+    [:octicons-arrow-right-24: Adding a headset](overpressure/docs/develop/adding-a-headset.md)
 
 </div>
 

@@ -27,7 +27,10 @@ FILES = {
     },
     "phoenix": {
         "README.md": b"# PICO 4\n",
-        "docs/README.md": b"# Documents\n\n[install.md](install.md), [kernel.md](kernel.md)\n",
+        "docs/README.md": (
+            b"# Documents\n\nSee also [zeta.md](zeta.md), in prose: not an entry.\n\n"
+            b"| [install.md](install.md) | x |\n| [kernel.md](kernel.md) | y |\n| [up](../README.md) | outside |\n"
+        ),
         "docs/kernel.md": b"# Kernel\n",
         "docs/install.md": b"# Install\n",
         "docs/zeta.md": b"# Also here\n",
