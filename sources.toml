@@ -7,18 +7,8 @@
 [[repo]]
 name = "overpressure"
 title = "overpressure"
-files = [
-  "README.md",
-  "docs/tool.md",
-  "docs/runtime.md",
-  "docs/adding-a-headset.md",
-  "docs/headset-readme-template.md",
-  "docs/api.md",
-  "docs/releasing.md",
-  "CONTRIBUTING.md",
-  "SECURITY.md",
-  "THIRD-PARTY.md",
-]
+files = ["README.md", "docs/*.md", "CONTRIBUTING.md", "SECURITY.md", "THIRD-PARTY.md"]
+order_from = "docs/README.md"
 # Where a document's own title doesn't fit the navigation.
 titles = { "docs/headset-readme-template.md" = "Headset README template" }
 
