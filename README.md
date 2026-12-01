@@ -9,7 +9,7 @@ only collects them ([docsite/](docsite/)), at the newest commit of each reposito
 
 - **What is in it.** [sources.toml](sources.toml) names the repositories and their documents, in the site's order:
   one section each, its README first. A repository's index of documents (`docs/README.md`) gives the order of the
-  rest.
+  rest, and each folder index it links (`docs/use/README.md`, ...) becomes a section in the order of its own table.
 - **Links.** A document's relative links stay as they are, since each repository keeps its layout in the site. A
   link to another repository's document (`https://github.com/overpressure/REPO/blob/main/...`) becomes a link in the
   site; a link to anything the site doesn't hold (code, a LICENSE, a folder) leads to it on GitHub. Images a page

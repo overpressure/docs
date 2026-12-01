@@ -171,6 +171,8 @@ def linked_order(text: str) -> list[str]:
     seen: list[str] = []
     for match in INLINE.finditer(text):
         target = match[2].split("#")[0]
+        if target.endswith("/"):
+            target += "README.md"  # a folder: its index
         if target.endswith(".md") and "://" not in target and target not in seen:
             seen.append(target)
     return seen

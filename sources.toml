@@ -1,30 +1,32 @@
 # The repositories whose documents make docs.overpressure.org, in the site's order. Each is read at the newest
-# commit of its main branch. `files` are globs in the repository; its README.md is the section's first page, the
-# others follow in the order its documents' index (`order_from`) links them, the rest by title. Everything a page
-# links that is not here becomes a link to the file on GitHub. `titles` names a page where its first heading
-# doesn't fit the navigation.
+# commit of its main branch. `files` are globs in the repository (* within a folder, **/ across folders); its
+# README.md is the section's first page. The others follow in the order its documents' index (`order_from`) links
+# them, and each folder index it links (docs/use/README.md, ...) becomes a section in the order of its own table;
+# pages no index links come last, by title. Everything a page links that is not here becomes a link to GitHub.
+# `titles` names a page where its first heading doesn't fit the navigation.
 
 [[repo]]
 name = "overpressure"
 title = "overpressure"
-files = ["README.md", "docs/*.md", "CONTRIBUTING.md", "SECURITY.md", "THIRD-PARTY.md"]
+files = ["README.md", "docs/**/*.md", "CONTRIBUTING.md", "SECURITY.md", "THIRD-PARTY.md"]
 order_from = "docs/README.md"
 # Where a document's own title doesn't fit the navigation.
-titles = { "docs/headset-readme-template.md" = "Headset README template" }
+titles = { "docs/reference/headset-readme-template.md" = "Headset README template" }
 
 [[repo]]
 name = "phoenix"
 title = "PICO 4"
-files = ["README.md", "docs/*.md", "THIRD-PARTY.md"]
+files = ["README.md", "docs/**/*.md", "THIRD-PARTY.md"]
 order_from = "docs/README.md"
 
 [[repo]]
 name = "hollywood"
 title = "Meta Quest 2"
-files = ["README.md", "docs/*.md"]
+files = ["README.md", "docs/**/*.md"]
 order_from = "docs/README.md"
 
 [[repo]]
 name = "packages"
 title = "Packages"
-files = ["README.md", "THIRD-PARTY.md"]
+files = ["README.md", "docs/**/*.md", "THIRD-PARTY.md"]
+order_from = "docs/README.md"

@@ -108,7 +108,13 @@ def local(folder: Path, name: str) -> Snapshot:
 
 
 def matches(path: str, pattern: str) -> bool:
-    """Return whether @p path matches the glob @p pattern, where * stays within one folder."""
+    """Return whether @p path matches the glob @p pattern: * stays within one folder, **/ spans any folders."""
+    if "**/" in pattern:
+        head, _, tail = pattern.partition("**/")
+        if not path.startswith(head):
+            return False
+        rest = path[len(head) :].split("/")
+        return any(matches("/".join(rest[i:]), tail) for i in range(len(rest)))
     return path.count("/") == pattern.count("/") and fnmatch.fnmatchcase(path, pattern)
 
 
@@ -120,22 +126,49 @@ def pages_of(snapshot: Snapshot, patterns: list[str]) -> list[str]:
     return found
 
 
-def order(snapshot: Snapshot, pages: list[str], index: str | None) -> list[str]:
-    """Return @p pages in the site's order: README first, then as @p index links them, then by title."""
-    first = [p for p in pages if p == "README.md"]
-    by_index: list[str] = []
-    if index and index in snapshot.files:
-        folder = index.rsplit("/", 1)[0] if "/" in index else ""
-        by_index = [index] if index in pages else []
+#: A navigation entry: a title and a page, or a title and the entries of a section (its index page first).
+type Entry = tuple[str, str | list["Entry"]]
+
+
+def tree(snapshot: Snapshot, pages: list[str], source: dict[str, Any]) -> list[Entry]:
+    """Return a repository's navigation: its README, then its documents as their indexes order and nest them.
+
+    The index (`order_from`, docs/README.md) and every folder index it links (use/README.md, ...) list their
+    documents in reading order; a linked folder index becomes a section of its own. Pages no index links follow
+    by title; without an index, the pages keep the order of `files`.
+    """
+    titles = source.get("titles", {})
+    seen: set[str] = set()
+
+    def title_of(path: str) -> str:
+        return titles.get(path) or links.title(snapshot.files[path].decode("utf-8"), path)
+
+    def folder(index: str) -> list[Entry]:
+        seen.add(index)
+        entries: list[Entry] = [(title_of(index), index)]
+        base = posixpath.dirname(index)
         for target in links.linked_order(snapshot.files[index].decode("utf-8")):
-            path = posixpath.normpath(posixpath.join(folder, target))
-            if path in pages and path not in first + by_index:
-                by_index.append(path)
-    rest = [p for p in pages if p not in first + by_index]
-    if index is None:
-        return first + rest
-    rest.sort(key=lambda p: links.title(snapshot.files[p].decode("utf-8"), p).lower())
-    return first + by_index + rest
+            path = posixpath.normpath(posixpath.join(base, target))
+            if path not in pages or path in seen:
+                continue
+            if posixpath.basename(path) == "README.md" and posixpath.dirname(path) != base:
+                entries.append((title_of(path), folder(path)))
+            else:
+                seen.add(path)
+                entries.append((title_of(path), path))
+        return entries
+
+    entries: list[Entry] = []
+    if "README.md" in pages:
+        seen.add("README.md")
+        entries.append((source["title"], "README.md"))
+    index = source.get("order_from")
+    if index in pages:
+        entries += folder(index)
+    rest = [p for p in pages if p not in seen]
+    if index:
+        rest.sort(key=lambda p: title_of(p).lower())
+    return entries + [(title_of(p), p) for p in rest]
 
 
 def toml_string(value: str) -> str:
@@ -143,14 +176,26 @@ def toml_string(value: str) -> str:
     return json.dumps(value, ensure_ascii=False)
 
 
-def navigation(sections: list[tuple[str, str, list[tuple[str, str]]]]) -> str:
+def entry_lines(name: str, entries: list[Entry], depth: int) -> list[str]:
+    """Return @p entries of repository @p name as TOML lines, sections nested."""
+    pad = "  " * depth
+    lines: list[str] = []
+    for shown, target in entries:
+        if isinstance(target, str):
+            lines.append(f"{pad}{{ {toml_string(shown)} = {toml_string(f'{name}/{target}')} }},")
+        else:
+            lines.append(f"{pad}{{ {toml_string(shown)} = [")
+            lines += entry_lines(name, target, depth + 1)
+            lines.append(f"{pad}] }},")
+    return lines
+
+
+def navigation(sections: list[tuple[str, str, list[Entry]]]) -> str:
     """Return the TOML of the site's navigation: the home page, then one section per repository."""
     lines = ["nav = [", '  { "Home" = "index.md" },']
     for name, heading, entries in sections:
         lines.append(f"  {{ {toml_string(heading)} = [")
-        for page_title, page in entries:
-            shown = heading if page == "README.md" else page_title
-            lines.append(f"    {{ {toml_string(shown)} = {toml_string(f'{name}/{page}')} }},")
+        lines += entry_lines(name, entries, 2)
         lines.append("  ] },")
     lines.append("]")
     return "\n".join(lines) + "\n"
@@ -179,14 +224,12 @@ def assemble(snapshots: dict[str, Snapshot], sources: list[dict[str, Any]]) -> d
     for source in sources:
         name = source["name"]
         snapshot = snapshots[name]
-        entries = []
-        for page in order(snapshot, chosen[name], source.get("order_from")):
-            text = snapshot.files[page].decode("utf-8")
+        for page in chosen[name]:
             target = CONTENT / name / page
             target.parent.mkdir(parents=True, exist_ok=True)
+            text = snapshot.files[page].decode("utf-8")
             target.write_text(site.rewrite(name, page, text), encoding="utf-8", newline="\n")
-            entries.append((source.get("titles", {}).get(page) or links.title(text, page), page))
-        sections.append((name, source["title"], entries))
+        sections.append((name, source["title"], tree(snapshot, chosen[name], source)))
     for name, path in sorted(site.images):
         target = CONTENT / name / path
         target.parent.mkdir(parents=True, exist_ok=True)
