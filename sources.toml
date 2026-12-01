@@ -1,0 +1,40 @@
+# The repositories whose documents make docs.overpressure.org, in the site's order. Each is read at the newest
+# commit of its main branch. `files` are globs in the repository; its README.md is the section's first page, the
+# others follow in the order its documents' index (`order_from`) links them, the rest by title. Everything a page
+# links that is not here becomes a link to the file on GitHub. `titles` names a page where its first heading
+# doesn't fit the navigation.
+
+[[repo]]
+name = "overpressure"
+title = "overpressure"
+files = [
+  "README.md",
+  "docs/tool.md",
+  "docs/runtime.md",
+  "docs/adding-a-headset.md",
+  "docs/headset-readme-template.md",
+  "docs/api.md",
+  "docs/releasing.md",
+  "CONTRIBUTING.md",
+  "SECURITY.md",
+  "THIRD-PARTY.md",
+]
+# Where a document's own title doesn't fit the navigation.
+titles = { "docs/headset-readme-template.md" = "Headset README template" }
+
+[[repo]]
+name = "phoenix"
+title = "PICO 4"
+files = ["README.md", "docs/*.md", "THIRD-PARTY.md"]
+order_from = "docs/README.md"
+
+[[repo]]
+name = "hollywood"
+title = "Meta Quest 2"
+files = ["README.md", "docs/*.md"]
+order_from = "docs/README.md"
+
+[[repo]]
+name = "packages"
+title = "Packages"
+files = ["README.md", "THIRD-PARTY.md"]
