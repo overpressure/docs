@@ -13,7 +13,7 @@ PAGES = {
 }
 PATHS = {
     "overpressure": {"README.md", "docs/tool.md", "docs/adding-a-headset.md", "LICENSE", "docs/logo/a.svg", "app/x.ts"},
-    "phoenix": {"README.md", "docs/README.md", "docs/install.md", "tooling/install.py", "CLAUDE.md"},
+    "phoenix": {"README.md", "docs/README.md", "docs/install.md", "tooling/install.py", "AGENTS.md"},
 }
 
 
@@ -51,7 +51,7 @@ class TargetTests(unittest.TestCase):
         self.assertEqual(
             s.target("phoenix", "docs/install.md", "../"), "https://github.com/overpressure/phoenix/tree/main"
         )
-        url = "https://github.com/overpressure/phoenix/blob/main/CLAUDE.md"
+        url = "https://github.com/overpressure/phoenix/blob/main/AGENTS.md"
         self.assertEqual(s.target("overpressure", "README.md", url), url)  # not a page of the site: as it is
 
     def test_an_image_is_copied_along(self):

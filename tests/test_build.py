@@ -23,7 +23,7 @@ FILES = {
         "CONTRIBUTING.md": b"# Contributing\n",
         "SECURITY.md": b"# Security\n",
         "THIRD-PARTY.md": b"# Third party\n",
-        "CLAUDE.md": b"# Not in the site\n",
+        "AGENTS.md": b"# Not in the site\n",
     },
     "phoenix": {
         "README.md": b"# PICO 4\n",
@@ -66,7 +66,7 @@ class AssembleTests(unittest.TestCase):
         self.assertEqual(build.main([], read=read, build=False), 0)
         content = self.root / "content"
         self.assertTrue((content / "index.md").is_file())
-        self.assertFalse((content / "overpressure" / "CLAUDE.md").exists())
+        self.assertFalse((content / "overpressure" / "AGENTS.md").exists())
         readme = (content / "overpressure" / "README.md").read_text(encoding="utf-8")
         self.assertIn("[the PICO 4](../phoenix/README.md)", readme)
         tool = (content / "overpressure" / "docs" / "tool.md").read_text(encoding="utf-8")
